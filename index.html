@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select=no">
+  <title>Atelier Routine - 미술교사의 아침 루틴 & 66일 기록</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Pretendard & Cormorant Garamond -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons & Confetti -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+          },
+          colors: {
+            linen: {
+              50: '#FAF8F5',
+              100: '#F5F1EB',
+              200: '#EAE2D7',
+              300: '#DBD0C0',
+              800: '#433A31',
+              900: '#2A241E',
+            },
+            terracotta: {
+              50: '#FBF4F2',
+              100: '#F6E6E2',
+              200: '#ECCDC6',
+              300: '#E5A596',
+              500: '#C8644A',
+              600: '#B04E35',
+              700: '#8E3A24',
+            },
+            olive: {
+              50: '#F4F6F2',
+              100: '#E6EBE2',
+              200: '#CDD7C6',
+              400: '#859A76',
+              500: '#647A55',
+              600: '#4F6242',
+              700: '#3D4C33',
+            },
+            clay: '#A4907C',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Pretendard', sans-serif;
+      background-color: #FAF8F5;
+      background-image: radial-gradient(#EAE2D7 0.75px, transparent 0.75px);
+      background-size: 16px 16px;
+      color: #2A241E;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* 미술용지 캔버스 질감 & 부드러운 앰비언트 섀도우 */
+    .paper-card {
+      background: #FFFFFF;
+      box-shadow: 0 10px 25px -5px rgba(67, 58, 49, 0.05), 0 4px 10px -2px rgba(67, 58, 49, 0.03);
+    }
+
+    /* 루틴 터치 촉각 애니메이션 */
+    .routine-touch-btn {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .routine-touch-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* 스케치북 노트 괘선 효과 */
+    .sketch-notebook-input {
+      background: repeating-linear-gradient(
+        transparent,
+        transparent 27px,
+        #F0EAE1 27px,
+        #F0EAE1 28px
+      );
+      line-height: 28px;
+    }
+
+    /* 루틴 완료 시 수채화 번짐(Watercolor Wash) 느낌의 섬세한 텍스처 */
+    .watercolor-wash-done {
+      background-image: radial-gradient(circle at 10% 20%, rgba(100, 122, 85, 0.08) 0%, transparent 60%),
+                        radial-gradient(circle at 90% 80%, rgba(200, 100, 74, 0.06) 0%, transparent 50%);
+    }
+
+    /* 66일 물감 스와치 타일: 촉각적 엠보싱 & 터치 피드백 */
+    .swatch-cell {
+      aspect-ratio: 1;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 1px 2px rgba(67, 58, 49, 0.06);
+    }
+    .swatch-cell:active {
+      transform: scale(0.85);
+    }
+
+    /* 스크롤바 커스텀 */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #DBD0C0;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col justify-between selection:bg-terracotta-100 selection:text-terracotta-700 pb-[env(safe-area-inset-bottom)]">
+
+  <!-- 상단 네비게이션 & 아침 헤더 -->
+  <header class="w-full max-w-md mx-auto pt-7 pb-3 px-5">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <div class="flex items-center gap-1.5 text-xs tracking-wider uppercase font-semibold text-terracotta-600">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 stroke-[2.2]"></i>
+          <span class="font-serif tracking-widest text-sm font-semibold">ATELIER MORNING</span>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight text-linen-900 mt-0.5">미술교사의 아침 루틴</h1>
+      </div>
+
+      <!-- 상단 도구: 66일 리셋/설정 & 주간 회고 알림 -->
+      <div class="flex items-center gap-1.5">
+        <button id="btn-open-retrospective-nav" class="relative p-2.5 rounded-2xl bg-white border border-linen-200/80 text-linen-800 hover:bg-linen-100 transition shadow-xs" title="주간 회고 열기">
+          <i data-lucide="book-heart" class="w-4 h-4"></i>
+          <span id="sunday-badge" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-terracotta-500 animate-pulse"></span>
+        </button>
+        <button id="btn-open-settings" class="p-2.5 rounded-2xl bg-white border border-linen-200/80 text-linen-800 hover:bg-linen-100 transition shadow-xs" title="설정 & 66일 관리">
+          <i data-lucide="sliders" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 오늘 날짜 및 66일 여정 에디토리얼 요약 카드 -->
+    <div class="paper-card rounded-3xl p-4.5 border border-linen-200/90 flex items-center justify-between relative overflow-hidden">
+      <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-terracotta-50 rounded-full blur-xl pointer-events-none"></div>
+
+      <div>
+        <span id="header-today-date" class="text-[11px] font-medium text-linen-800/70 tracking-wide uppercase">2026. 12. 02. WED</span>
+        <div class="flex items-baseline gap-2 mt-1">
+          <h2 id="today-score-ratio" class="text-3xl font-bold text-linen-900 font-serif tracking-tight leading-none">0 <span class="text-lg text-linen-300 font-sans font-light">/ 4</span></h2>
+          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-linen-100 text-linen-800" id="today-status-text">준비 중</span>
+        </div>
+      </div>
+
+      <!-- 66일 카운트다운 배지 (에디토리얼 세리프 강조) -->
+      <div class="text-right pl-4 border-l border-linen-200/80">
+        <div class="text-[11px] font-medium tracking-tight text-olive-600 flex items-center justify-end gap-1">
+          <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+          <span id="journey-day-label">여정 1일 차</span>
+        </div>
+        <div class="text-2xl font-serif font-bold text-linen-900 mt-0.5 leading-none" id="journey-dday-label">D-65</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 스크롤 콘텐츠 -->
+  <main class="w-full max-w-md mx-auto px-5 flex-1 flex flex-col gap-5 pb-10">
+
+    <!-- 1. 오늘의 4대 아침 루틴 -->
+    <section>
+      <div class="flex items-center justify-between mb-2 px-1">
+        <h2 class="text-xs font-bold tracking-wider text-linen-800/80 uppercase flex items-center gap-1.5">
+          <i data-lucide="sun-medium" class="w-3.5 h-3.5 text-terracotta-500"></i>
+          오늘의 4대 아침 실천
+        </h2>
+        <span class="text-[10px] text-terracotta-600 font-medium tracking-tight">터치하여 스탬프 날인</span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2.5" id="routine-cards-container">
+        <!-- 4개 루틴 카드가 자바스크립트로 렌더링됩니다 -->
+      </div>
+    </section>
+
+    <!-- 2. 이번 주 달성률 (Weekly Progress) -->
+    <section class="paper-card rounded-3xl p-4.5 border border-linen-200/90">
+      <div class="flex items-center justify-between mb-2.5">
+        <div>
+          <h3 class="text-xs font-bold text-linen-900 flex items-center gap-1.5">
+            <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-olive-600"></i>
+            이번 주 달성 리듬
+          </h3>
+          <p class="text-[11px] text-linen-800/60 mt-0.5 font-medium" id="week-date-range">월 ~ 일요일 총 달성 현황</p>
+        </div>
+        <div class="text-right">
+          <span id="weekly-percentage" class="text-2xl font-serif font-bold text-olive-600 leading-none">0%</span>
+        </div>
+      </div>
+
+      <!-- 주간 진행바 (붓질 느낌 그라데이션) -->
+      <div class="w-full h-2.5 bg-linen-100 rounded-full overflow-hidden p-0.5 mb-3.5">
+        <div id="weekly-progress-bar" class="h-full bg-gradient-to-r from-olive-400 via-olive-500 to-terracotta-500 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
+      </div>
+
+      <!-- 요일별 배지 (월~일) -->
+      <div class="grid grid-cols-7 gap-1.5 text-center" id="weekly-day-stamps">
+        <!-- 요일별 스탬프 동적 생성 -->
+      </div>
+    </section>
+
+    <!-- 3. 일요일 주간 회고 섹션 (예술가의 스케치북 저널 감성) -->
+    <section id="retrospective-section" class="paper-card rounded-3xl border border-terracotta-300/80 bg-gradient-to-b from-terracotta-50/40 via-white to-white overflow-hidden transition-all duration-300 shadow-sm">
+      <div id="retrospective-toggle" class="p-4 flex items-center justify-between cursor-pointer select-none">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-2xl bg-terracotta-500 text-white flex items-center justify-center shrink-0 shadow-sm shadow-terracotta-500/25">
+            <i data-lucide="feather" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h3 class="text-sm font-bold text-linen-900">일요일 한 주 돌아보기</h3>
+              <span id="retro-today-tag" class="text-[10px] bg-terracotta-100 text-terracotta-700 px-2 py-0.5 rounded-full font-semibold hidden animate-bounce">일요일 알림</span>
+            </div>
+            <p class="text-[11px] text-linen-800/70">수업과 삶을 정돈하는 3가지 질문</p>
+          </div>
+        </div>
+        <button id="retro-chevron-btn" class="w-7 h-7 rounded-full bg-linen-100/70 flex items-center justify-center text-linen-800 hover:text-linen-900 transition">
+          <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-300" id="retro-chevron-icon"></i>
+        </button>
+      </div>
+
+      <!-- 회고 입력 폼 (스케치북 괘선 스타일) -->
+      <div id="retrospective-body" class="px-4.5 pb-5 pt-1 border-t border-linen-200/50 space-y-4 hidden">
+        <div>
+          <label class="block text-xs font-semibold text-linen-900 mb-1.5 flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-full bg-terracotta-100 text-terracotta-700 text-[10px] font-serif font-bold inline-flex items-center justify-center">1</span>
+            이번 주 가장 영감을 주었거나 보람찼던 수업/창작 순간은?
+          </label>
+          <textarea id="retro-q1" rows="2" placeholder="아이들이 몰입했던 순간, 스스로 마음에 든 크로키..."
+            class="w-full text-xs p-3 rounded-2xl border border-linen-200 focus:outline-none focus:ring-1 focus:ring-terracotta-500 bg-linen-50/50 placeholder-linen-300 text-linen-900 sketch-notebook-input"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-linen-900 mb-1.5 flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-full bg-terracotta-100 text-terracotta-700 text-[10px] font-serif font-bold inline-flex items-center justify-center">2</span>
+            한 주 동안 나의 몸과 마음에 어떤 에너지가 필요했나요?
+          </label>
+          <textarea id="retro-q2" rows="2" placeholder="실기실 정리 후 뭉친 어깨, 주말 전시 관람을 통한 재충전..."
+            class="w-full text-xs p-3 rounded-2xl border border-linen-200 focus:outline-none focus:ring-1 focus:ring-terracotta-500 bg-linen-50/50 placeholder-linen-300 text-linen-900 sketch-notebook-input"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-linen-900 mb-1.5 flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-full bg-terracotta-100 text-terracotta-700 text-[10px] font-serif font-bold inline-flex items-center justify-center">3</span>
+            다음 주 미술실과 내 삶에 불어넣고 싶은 작은 변화는?
+          </label>
+          <textarea id="retro-q3" rows="2" placeholder="매일 아침 붓 1자루 세척하기, 따뜻한 차 한 잔으로 시작하기..."
+            class="w-full text-xs p-3 rounded-2xl border border-linen-200 focus:outline-none focus:ring-1 focus:ring-terracotta-500 bg-linen-50/50 placeholder-linen-300 text-linen-900 sketch-notebook-input"></textarea>
+        </div>
+
+        <!-- 디자이너 추가 기능: 이번 주를 대표하는 물감 컬러 (Color of the Week) -->
+        <div class="pt-2 border-t border-linen-200/50">
+          <label class="block text-xs font-semibold text-linen-900 mb-2 flex items-center justify-between">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="droplet" class="w-3.5 h-3.5 text-terracotta-500"></i>
+              이번 주의 영감 컬러 (Palette of the Week)
+            </span>
+            <span id="retro-selected-color-name" class="text-[10px] font-serif italic text-linen-800/60">테라코타 레드</span>
+          </label>
+          <div class="flex items-center justify-between gap-1.5 p-2 bg-linen-50/70 rounded-2xl border border-linen-200/60" id="week-color-selector">
+            <!-- 5가지 대표 아티스트 컬러 스와치 버튼 동적 생성 -->
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <span id="retro-saved-indicator" class="text-[11px] text-olive-600 font-medium opacity-0 transition-opacity flex items-center gap-1">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i> 안전하게 기록되었습니다
+          </span>
+          <button id="btn-save-retro" class="px-4 py-2 rounded-2xl bg-terracotta-500 text-white text-xs font-semibold hover:bg-terracotta-600 transition shadow-sm active:scale-95">
+            회고 저장하기
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 66일 습관 팔레트 그리드 (Palette Wells) -->
+    <section class="paper-card rounded-3xl p-5 border border-linen-200/90 relative">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-1.5">
+          <i data-lucide="palette" class="w-3.5 h-3.5 text-terracotta-500"></i>
+          <h3 class="text-xs font-bold text-linen-900">66일 습관 팔레트 그리드</h3>
+        </div>
+        <!-- 컬러 범례 -->
+        <div class="flex items-center gap-1.5 text-[9px] text-linen-800/60 font-medium">
+          <span class="flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-linen-200 inline-block"></span> 0</span>
+          <span class="flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-olive-200 inline-block"></span> 1~2</span>
+          <span class="flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-olive-500 inline-block"></span> 3</span>
+          <span class="flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-terracotta-500 inline-block"></span> 4완성</span>
+        </div>
+      </div>
+      
+      <p class="text-[11px] text-linen-800/60 mb-3.5 leading-relaxed font-light">
+        타일을 터치하면 해당 일자의 상세 실천 기록을 확인하실 수 있습니다.
+      </p>
+
+      <!-- 66칸 물감 스와치 그리드 (11열 x 6행) -->
+      <div id="grid-66" class="grid grid-cols-11 gap-1.5 sm:gap-2">
+        <!-- JS로 1부터 66까지의 타일 렌더링 -->
+      </div>
+
+      <!-- 타일 터치 시 나타나는 팝오버 상세 카드 -->
+      <div id="grid-detail-popover" class="hidden mt-3 p-3 bg-linen-50 rounded-2xl border border-linen-200/80 text-xs transition-all">
+        <div class="flex items-center justify-between pb-1.5 border-b border-linen-200/60">
+          <span id="popover-title" class="font-bold text-linen-900 font-serif">18일 차 (2026. 12. 02)</span>
+          <span id="popover-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-olive-100 text-olive-700">3 / 4 완성</span>
+        </div>
+        <div id="popover-routine-list" class="mt-2 grid grid-cols-2 gap-1.5 text-[11px] text-linen-800">
+          <!-- 완료/미완료 목록 표시 -->
+        </div>
+      </div>
+
+      <div class="mt-3.5 pt-3 border-t border-linen-200/60 flex items-center justify-between text-[11px] text-linen-800/70 font-medium">
+        <span id="grid-start-date-text">시작일: 2026. 12. 02</span>
+        <button id="btn-view-retro-logs" class="text-terracotta-600 font-semibold hover:underline flex items-center gap-1">
+          <i data-lucide="archive" class="w-3.5 h-3.5"></i> 지난 회고 모아보기
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. 예술적 영감 카드 (Daily Art Quote) -->
+    <section class="rounded-2xl p-4 bg-linen-100/70 border border-linen-200/60 text-center relative">
+      <i data-lucide="quote" class="w-5 h-5 text-terracotta-300 mx-auto mb-1 opacity-70"></i>
+      <p id="daily-quote-text" class="font-serif italic text-xs text-linen-900 leading-relaxed">
+        “그림을 그리는 것은 일기를 쓰는 또 다른 방식일 뿐이다.”
+      </p>
+      <p id="daily-quote-author" class="text-[10px] text-linen-800/50 mt-1 uppercase tracking-widest font-semibold">— Pablo Picasso</p>
+    </section>
+
+  </main>
+
+  <!-- 하단 갤러리 감성 푸터 문구 -->
+  <footer class="w-full max-w-md mx-auto px-5 py-4 text-center border-t border-linen-200/60">
+    <p class="font-serif italic text-xs text-linen-800/60">
+      “Every child is an artist. The problem is how to remain an artist once we grow up.”
+    </p>
+    <p class="text-[10px] text-linen-800/40 mt-0.5 tracking-wider uppercase">Atelier Habit Space for Art Teacher</p>
+  </footer>
+
+  <!-- 설정 모달 (시작일 변경, 데이터 초기화) -->
+  <div id="settings-modal" class="fixed inset-0 bg-linen-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="paper-card w-full max-w-sm rounded-3xl p-6 border border-linen-200 shadow-xl space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-linen-200/60">
+        <h3 class="text-sm font-bold text-linen-900 flex items-center gap-2">
+          <i data-lucide="settings" class="w-4 h-4 text-terracotta-500"></i>
+          66일 여정 및 앱 설정
+        </h3>
+        <button id="btn-close-settings" class="p-1 text-linen-800/50 hover:text-linen-900">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-linen-900 mb-1">66일 여정 시작일</label>
+          <input type="date" id="input-start-date" class="w-full p-2.5 rounded-xl border border-linen-200 bg-white font-sans text-xs focus:ring-1 focus:ring-terracotta-500">
+          <p class="text-[10px] text-linen-800/60 mt-1">시작일을 변경하면 66일 달력의 D-Day와 날짜 매핑이 재계산됩니다.</p>
+        </div>
+
+        <div class="pt-2 border-t border-linen-200/60">
+          <label class="block font-semibold text-linen-900 mb-1 text-rose-600">데이터 관리</label>
+          <div class="flex gap-2">
+            <button id="btn-reset-66" class="flex-1 py-2 bg-linen-100 hover:bg-rose-50 text-linen-800 hover:text-rose-600 rounded-xl font-medium transition text-xs border border-linen-200">
+              오늘 체크만 비우기
+            </button>
+            <button id="btn-reset-all" class="flex-1 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl font-medium transition text-xs border border-rose-200">
+              전체 초기화
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <button id="btn-save-settings" class="w-full py-2.5 bg-terracotta-500 hover:bg-terracotta-600 text-white rounded-xl font-semibold text-xs transition shadow-sm">
+          설정 저장
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 지난 회고 목록 모달 -->
+  <div id="retro-list-modal" class="fixed inset-0 bg-linen-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="paper-card w-full max-w-sm rounded-3xl p-5 border border-linen-200 shadow-xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-linen-200/60">
+        <h3 class="text-sm font-bold text-linen-900 flex items-center gap-2">
+          <i data-lucide="archive" class="w-4 h-4 text-terracotta-500"></i>
+          주간 회고 아카이브
+        </h3>
+        <button id="btn-close-retro-list" class="p-1 text-linen-800/50 hover:text-linen-900">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="retro-list-content" class="overflow-y-auto py-3 space-y-3.5 flex-1 pr-1">
+        <!-- 자바스크립트로 과거 회고 내역 렌더링 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 안내 메시지 -->
+  <div id="toast-message" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-linen-900/90 text-white px-4 py-2.5 rounded-2xl text-xs font-medium shadow-xl pointer-events-none opacity-0 transition-opacity z-50 flex items-center gap-2">
+    <i data-lucide="sparkles" class="w-4 h-4 text-terracotta-300"></i>
+    <span id="toast-text">알림 내용</span>
+  </div>
+
+  <!-- Javascript 애플리케이션 로직 -->
+  <script>
+    /**
+     * 미술교사를 위한 아침 루틴 & 66일 달력 앱
+     * 100% 브라우저 LocalStorage 기반 오프라인 동작
+     */
+
+    const STORAGE_KEY = 'art_teacher_routine_v2';
+
+    // 4대 고정 루틴 정의
+    const ROUTINES = [
+      {
+        id: 'workout',
+        icon: 'activity',
+        emoji: '🏃',
+        title: '운동',
+        desc: '체력 관리 및 모닝 스트레칭',
+        colorClass: 'hover:border-amber-400',
+        activeBg: 'bg-amber-50/50 border-amber-300'
+      },
+      {
+        id: 'lesson',
+        icon: 'book-open',
+        emoji: '📚',
+        title: '수업연구',
+        desc: '실기 지도안 구상 & 교육 자료 탐색',
+        colorClass: 'hover:border-blue-400',
+        activeBg: 'bg-blue-50/50 border-blue-300'
+      },
+      {
+        id: 'english',
+        icon: 'languages',
+        emoji: '🔤',
+        title: '영어',
+        desc: '매일 15분 짧은 어학 습관',
+        colorClass: 'hover:border-emerald-400',
+        activeBg: 'bg-emerald-50/50 border-emerald-300'
+      },
+      {
+        id: 'drawing',
+        icon: 'brush',
+        emoji: '🎨',
+        title: '그림',
+        desc: '교사이자 작가로서의 일일 드로잉/스케치',
+        colorClass: 'hover:border-terracotta-400',
+        activeBg: 'bg-terracotta-50/60 border-terracotta-300'
+      }
+    ];
+
+    // 예술가의 명언 모음
+    const ART_QUOTES = [
+      { quote: "그림을 그리는 것은 일기를 쓰는 또 다른 방식일 뿐이다.", author: "Pablo Picasso" },
+      { quote: "나는 늘 내가 할 수 없는 것을 시도한다. 그것을 어떻게 하는지 배우기 위해서.", author: "Vincent van Gogh" },
+      { quote: "단순함이란 궁극의 정교함이다.", author: "Leonardo da Vinci" },
+      { quote: "창조성은 용기를 필요로 한다.", author: "Henri Matisse" },
+      { quote: "예술은 영혼에 묻은 일상의 먼지를 씻어내 준다.", author: "Pablo Picasso" }
+    ];
+
+    // 날짜 도우미 (YYYY-MM-DD)
+    function formatDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // 기본 상태
+    const today = new Date();
+    const todayKey = formatDateKey(today);
+
+    let state = {
+      startDate: todayKey, // 66일 여정 시작일
+      records: {},         // { "YYYY-MM-DD": [boolean, boolean, boolean, boolean] }
+      retrospectives: {}   // { "YYYY-Wxx": { q1, q2, q3, date } }
+    };
+
+    // 주간 키 계산 (연도-주차)
+    function getWeekKey(d) {
+      const date = new Date(d.getTime());
+      date.setHours(0, 0, 0, 0);
+      date.setDate(date.getDate() + 3 - (date.getDay() + 6) % 7);
+      const week1 = new Date(date.getFullYear(), 0, 4);
+      const weekNum = 1 + Math.round(((date.getTime() - week1.getTime()) / 86400000 - 3 + (week1.getDay() + 6) % 7) / 7);
+      return `${date.getFullYear()}-W${String(weekNum).padStart(2, '0')}`;
+    }
+
+    // LocalStorage 로드
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.error('로컬스토리지 로드 오류:', e);
+      }
+
+      // 오늘 날짜 데이터 초기화 확인
+      if (!state.records[todayKey]) {
+        state.records[todayKey] = [false, false, false, false];
+      }
+    }
+
+    // LocalStorage 저장
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('로컬스토리지 저장 실패:', e);
+      }
+    }
+
+    // 토스트 팝업
+    function showToast(msg) {
+      const toast = document.getElementById('toast-message');
+      const text = document.getElementById('toast-text');
+      text.textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2300);
+    }
+
+    // 꽃가루 연출
+    function fireConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 65,
+          spread: 55,
+          origin: { y: 0.6 },
+          colors: ['#C8644A', '#647A55', '#E5A596', '#DBD0C0']
+        });
+      }
+    }
+
+    // 오늘 날짜 텍스트 업데이트
+    function updateDateHeaders() {
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const dateStr = `${today.getFullYear()}. ${String(today.getMonth() + 1).padStart(2, '0')}. ${String(today.getDate()).padStart(2, '0')}. ${days[today.getDay()]}요일`;
+      document.getElementById('header-today-date').textContent = dateStr;
+
+      // 66일 진행 일수 계산
+      const sDate = new Date(state.startDate);
+      const curDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const diffTime = curDate.getTime() - sDate.getTime();
+      const currentDayNumber = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+
+      const dayLabel = document.getElementById('journey-day-label');
+      const ddayLabel = document.getElementById('journey-dday-label');
+
+      if (currentDayNumber < 1) {
+        dayLabel.textContent = `시작 D-${Math.abs(currentDayNumber - 1)}`;
+        ddayLabel.textContent = '준비 중';
+      } else if (currentDayNumber <= 66) {
+        dayLabel.textContent = `습관 형성 ${currentDayNumber}일 차`;
+        ddayLabel.textContent = `D-${66 - currentDayNumber}`;
+      } else {
+        dayLabel.textContent = `66일 완성! (${currentDayNumber}일째 지속)`;
+        ddayLabel.textContent = '달성 완료 ✨';
+      }
+
+      document.getElementById('grid-start-date-text').textContent = `시작일: ${state.startDate.replace(/-/g, '. ')}`;
+    }
+
+    // 1. 오늘의 4대 루틴 렌더링
+    function renderTodayRoutines() {
+      const container = document.getElementById('routine-cards-container');
+      container.innerHTML = '';
+
+      const todayChecks = state.records[todayKey] || [false, false, false, false];
+      const completedCount = todayChecks.filter(Boolean).length;
+
+      // 상단 점수 표시
+      document.getElementById('today-score-ratio').innerHTML = `${completedCount} <span class="text-base text-linen-300 font-sans font-light">/ 4</span>`;
+      
+      const statusText = document.getElementById('today-status-text');
+      if (completedCount === 4) {
+        statusText.textContent = '오늘의 실천 완성 🎨';
+        statusText.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-terracotta-100 text-terracotta-700 animate-pulse';
+      } else if (completedCount > 0) {
+        statusText.textContent = `${completedCount}개 실천 중`;
+        statusText.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-olive-100 text-olive-700';
+      } else {
+        statusText.textContent = '아침을 열어보세요';
+        statusText.className = 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-linen-100 text-linen-800';
+      }
+
+      ROUTINES.forEach((item, index) => {
+        const isDone = todayChecks[index];
+        const card = document.createElement('div');
+        card.className = `paper-card routine-touch-btn rounded-2xl p-3.5 border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+          isDone 
+            ? 'border-olive-500 bg-olive-50/40 watercolor-wash-done shadow-xs' 
+            : `border-linen-200/90 bg-white ${item.colorClass}`
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center gap-3.5 flex-1 min-w-0">
+            <!-- 감성 스탬프 서클 버튼: 눌리는 촉각 피드백 극대화 -->
+            <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border-2 transition-all ${
+              isDone 
+                ? 'bg-olive-600 border-olive-600 text-white shadow-sm shadow-olive-600/30 rotate-3 scale-105' 
+                : 'bg-linen-50 border-linen-300 text-transparent hover:border-linen-400'
+            }">
+              <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+            </div>
+
+            <!-- 내용 텍스트 -->
+            <div class="truncate">
+              <div class="flex items-center gap-1.5">
+                <span class="text-base">${item.emoji}</span>
+                <h3 class="text-sm font-bold text-linen-900 truncate ${isDone ? 'line-through text-linen-800/40' : ''}">${item.title}</h3>
+              </div>
+              <p class="text-[11px] text-linen-800/60 truncate mt-0.5 font-light">${item.desc}</p>
+            </div>
+          </div>
+
+          <!-- 상태 캡슐 -->
+          <div class="shrink-0">
+            <span class="text-[10px] font-semibold px-2.5 py-1 rounded-xl border tracking-tight ${
+              isDone 
+                ? 'bg-olive-100/90 text-olive-700 border-olive-200' 
+                : 'bg-linen-100/70 text-linen-800/50 border-linen-200/60'
+            }">
+              ${isDone ? '스탬프 완료' : '대기'}
+            </span>
+          </div>
+        `;
+
+        card.addEventListener('click', () => toggleRoutine(index));
+        container.appendChild(card);
+      });
+    }
+
+    // 루틴 체크 토글
+    function toggleRoutine(index) {
+      if (!state.records[todayKey]) {
+        state.records[todayKey] = [false, false, false, false];
+      }
+
+      const prevStatus = state.records[todayKey][index];
+      state.records[todayKey][index] = !prevStatus;
+
+      const doneCount = state.records[todayKey].filter(Boolean).length;
+
+      if (!prevStatus && doneCount === 4) {
+        fireConfetti();
+        showToast('🎉 대단합니다! 오늘의 4대 아침 루틴을 모두 완료하셨습니다!');
+      } else if (!prevStatus) {
+        showToast(`'${ROUTINES[index].title}' 완료! 멋진 아침입니다 🌿`);
+      }
+
+      saveData();
+      renderAll();
+    }
+
+    // 2. 이번 주 달성률 렌더링 (월~일 기준 및 수치 계산 복구)
+    function renderWeeklyProgress() {
+      const dayNames = ['월', '화', '수', '목', '금', '토', '일'];
+      const weekContainer = document.getElementById('weekly-day-stamps');
+      weekContainer.innerHTML = '';
+
+      // 이번 주의 월요일 구하기
+      const current = new Date();
+      const currentDayOfWeek = current.getDay(); // 0:일, 1:월 ...
+      const mondayOffset = currentDayOfWeek === 0 ? -6 : 1 - currentDayOfWeek;
+      const monday = new Date(current);
+      monday.setDate(current.getDate() + mondayOffset);
+
+      let totalPossible = 7 * 4; // 일주일 28개 루틴
+      let totalCompleted = 0;
+
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+
+      document.getElementById('week-date-range').textContent = 
+        `${monday.getMonth() + 1}.${monday.getDate()} (월) ~ ${sunday.getMonth() + 1}.${sunday.getDate()} (일)`;
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const key = formatDateKey(d);
+        const checks = state.records[key] || [false, false, false, false];
+        const done = checks.filter(Boolean).length;
+        totalCompleted += done;
+
+        const isToday = key === todayKey;
+
+        const cell = document.createElement('div');
+        cell.className = `flex flex-col items-center gap-1.5 p-1 rounded-xl transition-all ${
+          isToday ? 'bg-linen-100/90 font-bold' : ''
+        }`;
+
+        // 요일 라벨
+        const label = document.createElement('span');
+        label.className = `text-[11px] ${isToday ? 'text-terracotta-600 font-bold' : 'text-linen-800/60'}`;
+        label.textContent = dayNames[i];
+
+        // 상태 스탬프 도장
+        const stamp = document.createElement('div');
+        stamp.className = 'w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold border transition-all';
+
+        if (done === 4) {
+          stamp.className += ' bg-olive-600 border-olive-600 text-white shadow-xs';
+          stamp.innerHTML = '<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>';
+        } else if (done > 0) {
+          stamp.className += ' bg-olive-50 text-olive-700 border-olive-200';
+          stamp.textContent = `${done}/4`;
+        } else {
+          stamp.className += ' bg-linen-50 text-linen-300 border-linen-200';
+          stamp.textContent = '·';
+        }
+
+        cell.appendChild(label);
+        cell.appendChild(stamp);
+        weekContainer.appendChild(cell);
+      }
+
+      // 달성률 퍼센트 & 프로그레스 바 너비 갱신
+      const percent = totalPossible > 0 ? Math.round((totalCompleted / totalPossible) * 100) : 0;
+      document.getElementById('weekly-percentage').textContent = `${percent}%`;
+      document.getElementById('weekly-progress-bar').style.width = `${percent}%`;
+    }
+
+    // 3. 66일 달력 그리드 렌더링 & 상세 팝오버 연동
+    function render66Grid() {
+      const grid = document.getElementById('grid-66');
+      grid.innerHTML = '';
+
+      const startDate = new Date(state.startDate);
+      const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+      for (let day = 1; day <= 66; day++) {
+        const targetDate = new Date(startDate);
+        targetDate.setDate(startDate.getDate() + (day - 1));
+        const dateKey = formatDateKey(targetDate);
+        const checks = state.records[dateKey] || [false, false, false, false];
+        const doneCount = checks.filter(Boolean).length;
+        const isTargetToday = dateKey === todayKey;
+        const isFuture = targetDate > todayDate;
+
+        const cell = document.createElement('div');
+        cell.className = 'swatch-cell rounded-lg flex items-center justify-center text-[10px] font-serif border relative cursor-pointer font-bold';
+
+        // 물감 팔레트 스타일 배색
+        if (doneCount === 4) {
+          cell.className += ' bg-terracotta-500 border-terracotta-600 text-white shadow-xs';
+        } else if (doneCount === 3) {
+          cell.className += ' bg-olive-500 border-olive-600 text-white';
+        } else if (doneCount >= 1) {
+          cell.className += ' bg-olive-100 border-olive-200 text-olive-800';
+        } else if (isFuture) {
+          cell.className += ' bg-linen-50/50 border-dashed border-linen-200 text-linen-300 opacity-60';
+        } else {
+          cell.className += ' bg-linen-100/80 border-linen-200 text-linen-300';
+        }
+
+        // 오늘 날짜인 경우 시각적 테두리 링 강조
+        if (isTargetToday) {
+          cell.className += ' ring-2 ring-terracotta-500 ring-offset-2 z-10';
+        }
+
+        cell.textContent = day;
+
+        // 클릭 시 하단에 날짜별 상세 내역 팝오버 토글
+        cell.addEventListener('click', () => {
+          showGridPopover(day, dateKey, checks, doneCount);
+        });
+
+        grid.appendChild(cell);
+      }
+    }
+
+    // 그리드 상세 팝오버 표시
+    function showGridPopover(day, dateKey, checks, doneCount) {
+      const popover = document.getElementById('grid-detail-popover');
+      const title = document.getElementById('popover-title');
+      const badge = document.getElementById('popover-badge');
+      const list = document.getElementById('popover-routine-list');
+
+      title.textContent = `${day}일 차 (${dateKey})`;
+      badge.textContent = `${doneCount} / 4 완료`;
+      badge.className = doneCount === 4 
+        ? 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-terracotta-100 text-terracotta-700' 
+        : 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-olive-100 text-olive-700';
+
+      list.innerHTML = ROUTINES.map((r, i) => `
+        <div class="flex items-center gap-1.5 ${checks[i] ? 'text-linen-900 font-medium' : 'text-linen-300'}">
+          <i data-lucide="${checks[i] ? 'check-circle-2' : 'circle'}" class="w-3.5 h-3.5 ${checks[i] ? 'text-olive-600' : 'text-linen-300'}"></i>
+          <span>${r.title}</span>
+        </div>
+      `).join('');
+
+      popover.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // 4. 일요일 주간 회고 섹션 및 '이 주의 컬러' 관리
+    const ATELIER_COLORS = [
+      { id: 'terracotta', name: '테라코타 레드', hex: '#C8644A' },
+      { id: 'ultramarine', name: '울트라마린', hex: '#3B6B99' },
+      { id: 'sapgreen', name: '샙 그린', hex: '#647A55' },
+      { id: 'yellowochre', name: '옐로 오커', hex: '#CCA43B' },
+      { id: 'rawumber', name: '로 엄버', hex: '#8C6D58' },
+    ];
+
+    function initRetrospective() {
+      const isSunday = today.getDay() === 0;
+      const weekKey = getWeekKey(today);
+      const retroBody = document.getElementById('retrospective-body');
+      const sundayBadge = document.getElementById('sunday-badge');
+      const retroTag = document.getElementById('retro-today-tag');
+      const chevron = document.getElementById('retro-chevron-icon');
+
+      if (isSunday) {
+        sundayBadge.classList.remove('hidden');
+        retroTag.classList.remove('hidden');
+        retroBody.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+      }
+
+      // 저장된 회고 데이터 복원
+      const saved = state.retrospectives[weekKey] || { q1: '', q2: '', q3: '', color: 'terracotta' };
+      document.getElementById('retro-q1').value = saved.q1 || '';
+      document.getElementById('retro-q2').value = saved.q2 || '';
+      document.getElementById('retro-q3').value = saved.q3 || '';
+
+      // 컬러 피커 렌더링
+      const colorContainer = document.getElementById('week-color-selector');
+      colorContainer.innerHTML = '';
+      let currentColor = saved.color || 'terracotta';
+
+      const updateColorUI = (selectedId) => {
+        currentColor = selectedId;
+        const colorObj = ATELIER_COLORS.find(c => c.id === selectedId) || ATELIER_COLORS[0];
+        document.getElementById('retro-selected-color-name').textContent = colorObj.name;
+        document.querySelectorAll('.color-swatch-btn').forEach(btn => {
+          if (btn.dataset.id === selectedId) {
+            btn.classList.add('ring-2', 'ring-offset-2', 'ring-linen-900', 'scale-110');
+          } else {
+            btn.classList.remove('ring-2', 'ring-offset-2', 'ring-linen-900', 'scale-110');
+          }
+        });
+      };
+
+      ATELIER_COLORS.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.id = c.id;
+        btn.title = c.name;
+        btn.className = 'color-swatch-btn w-6 h-6 rounded-full transition-all';
+        btn.style.backgroundColor = c.hex;
+        btn.addEventListener('click', () => {
+          updateColorUI(c.id);
+          saveRetro();
+        });
+        colorContainer.appendChild(btn);
+      });
+      updateColorUI(currentColor);
+
+      // 토글 버튼 핸들러
+      document.getElementById('retrospective-toggle').addEventListener('click', () => {
+        const isHidden = retroBody.classList.toggle('hidden');
+        chevron.classList.toggle('rotate-180', !isHidden);
+      });
+
+      // 저장 핸들러
+      const saveRetro = () => {
+        const q1 = document.getElementById('retro-q1').value.trim();
+        const q2 = document.getElementById('retro-q2').value.trim();
+        const q3 = document.getElementById('retro-q3').value.trim();
+
+        state.retrospectives[weekKey] = {
+          q1, q2, q3,
+          color: currentColor,
+          savedAt: new Date().toISOString(),
+          weekRange: document.getElementById('week-date-range').textContent
+        };
+
+        saveData();
+
+        const indicator = document.getElementById('retro-saved-indicator');
+        indicator.classList.remove('opacity-0');
+        setTimeout(() => indicator.classList.add('opacity-0'), 2000);
+      };
+
+      document.getElementById('btn-save-retro').addEventListener('click', () => {
+        saveRetro();
+        showToast('주간 회고가 아카이브에 기록되었습니다 🌿');
+      });
+
+      // 디바운스 자동 저장
+      let debounceTimer;
+      [document.getElementById('retro-q1'), document.getElementById('retro-q2'), document.getElementById('retro-q3')].forEach(input => {
+        input.addEventListener('input', () => {
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(saveRetro, 1000);
+        });
+      });
+    }
+
+    // 지난 회고 모아보기 모달 렌더링
+    function renderRetroArchive() {
+      const container = document.getElementById('retro-list-content');
+      container.innerHTML = '';
+
+      const keys = Object.keys(state.retrospectives).sort().reverse();
+
+      if (keys.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 text-linen-800/50 text-xs">
+            <i data-lucide="feather" class="w-8 h-8 mx-auto mb-2 text-linen-300 stroke-[1.5]"></i>
+            아직 기록된 주간 회고가 없습니다.<br>일요일마다 적어둔 성찰이 이곳에 차곡차곡 쌓입니다.
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      keys.forEach(key => {
+        const item = state.retrospectives[key];
+        const colorObj = ATELIER_COLORS.find(c => c.id === item.color) || ATELIER_COLORS[0];
+
+        const card = document.createElement('div');
+        card.className = 'p-3.5 bg-linen-50 rounded-2xl border border-linen-200 space-y-2 text-xs text-linen-900 relative overflow-hidden';
+
+        card.innerHTML = `
+          <div class="absolute top-0 left-0 bottom-0 w-1.5" style="background-color: ${colorObj.hex}"></div>
+          <div class="flex items-center justify-between border-b border-linen-200/60 pb-1.5 pl-1">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ${colorObj.hex}"></span>
+              <span class="font-bold text-terracotta-600 font-serif">${key} 주간 기록</span>
+            </div>
+            <span class="text-[10px] text-linen-800/60">${item.weekRange || ''}</span>
+          </div>
+          ${item.q1 ? `<div class="pl-1"><span class="font-bold text-[11px] text-linen-800/80">Q1. 보람찬 순간:</span><p class="text-linen-800 mt-0.5 whitespace-pre-wrap">${item.q1}</p></div>` : ''}
+          ${item.q2 ? `<div class="pl-1"><span class="font-bold text-[11px] text-linen-800/80">Q2. 필요한 에너지:</span><p class="text-linen-800 mt-0.5 whitespace-pre-wrap">${item.q2}</p></div>` : ''}
+          ${item.q3 ? `<div class="pl-1"><span class="font-bold text-[11px] text-linen-800/80">Q3. 작은 변화:</span><p class="text-linen-800 mt-0.5 whitespace-pre-wrap">${item.q3}</p></div>` : ''}
+        `;
+        container.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    // 전체 화면 렌더링
+    function renderAll() {
+      updateDateHeaders();
+      renderTodayRoutines();
+      renderWeeklyProgress();
+      render66Grid();
+
+      // 일일 영감 명언 설정 (날짜 기반 결정)
+      const dayIndex = today.getDate() % ART_QUOTES.length;
+      document.getElementById('daily-quote-text').textContent = `“${ART_QUOTES[dayIndex].quote}”`;
+      document.getElementById('daily-quote-author').textContent = `— ${ART_QUOTES[dayIndex].author}`;
+
+      lucide.createIcons();
+    }
+
+    // 모달 및 설정 제어
+    function setupModals() {
+      const settingsModal = document.getElementById('settings-modal');
+      const retroListModal = document.getElementById('retro-list-modal');
+      const inputStartDate = document.getElementById('input-start-date');
+
+      // 설정 열기
+      document.getElementById('btn-open-settings').addEventListener('click', () => {
+        inputStartDate.value = state.startDate;
+        settingsModal.classList.remove('hidden');
+      });
+
+      // 설정 닫기
+      document.getElementById('btn-close-settings').addEventListener('click', () => {
+        settingsModal.classList.add('hidden');
+      });
+
+      // 설정 저장
+      document.getElementById('btn-save-settings').addEventListener('click', () => {
+        if (inputStartDate.value) {
+          state.startDate = inputStartDate.value;
+          saveData();
+          renderAll();
+          settingsModal.classList.add('hidden');
+          showToast('66일 여정 시작일이 업데이트되었습니다.');
+        }
+      });
+
+      // 오늘 체크 초기화
+      document.getElementById('btn-reset-66').addEventListener('click', () => {
+        state.records[todayKey] = [false, false, false, false];
+        saveData();
+        renderAll();
+        settingsModal.classList.add('hidden');
+        showToast('오늘의 루틴 체크가 초기화되었습니다.');
+      });
+
+      // 전체 초기화
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        state.records = {};
+        state.retrospectives = {};
+        state.startDate = todayKey;
+        state.records[todayKey] = [false, false, false, false];
+        saveData();
+        renderAll();
+        settingsModal.classList.add('hidden');
+        showToast('모든 기록이 초기화되었습니다.');
+      });
+
+      // 주간 회고 모아보기 열기/닫기
+      document.getElementById('btn-view-retro-logs').addEventListener('click', () => {
+        renderRetroArchive();
+        retroListModal.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-close-retro-list').addEventListener('click', () => {
+        retroListModal.classList.add('hidden');
+      });
+
+      // 상단 헤더의 회고 네비게이션 버튼 누르면 회고 섹션으로 부드럽게 스크롤
+      document.getElementById('btn-open-retrospective-nav').addEventListener('click', () => {
+        const retroBody = document.getElementById('retrospective-body');
+        const chevron = document.getElementById('retro-chevron-icon');
+        retroBody.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+        document.getElementById('retrospective-section').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // 외부 영역 클릭 시 닫기
+      [settingsModal, retroListModal].forEach(modal => {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.add('hidden');
+        });
+      });
+    }
+
+    // 초기 실행
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      initRetrospective();
+      setupModals();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
